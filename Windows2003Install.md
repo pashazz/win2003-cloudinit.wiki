@@ -34,3 +34,17 @@ virt-install --connect qemu:///system --name ws2003 --ram 2048 --vcpus 2 --netwo
     </qemu:commandline>
 </domain>
 ```
+
+### Исправление ошибки `Could not create samba server dir`
+
+Отредактировать `/etc/apparmor.d/abstractions/libvirt-qemu`
+
+после
+```
+deny /tmp/{,**} r,
+```
+добавить
+```
+owner /tmp/qemu-smb.*/ rw,
+owner /tmp/qemu-smb.*/* rw,
+```
