@@ -19,32 +19,21 @@ Windows2003 понимает только Floppy на этапе установ�
 virt-install --connect qemu:///system --name ws2003 --ram 2048 --vcpus 2 --network network=default,model=virtio --disk path=ws2003.qcow2,format=qcow2,device=disk,bus=virtio --cdrom disk1.iso --disk path=virtio-win.iso,device=cdrom --vnc --os-type windows --os-variant win2k3
 ```
 
-# Просмотр интернета
+# Порядок установки
+1. После запуска virt-install произвести установку Windows, указав драйверы для жесткого диска на присоединенной дискете.
 
-Просмотр интернета не работает из-за того, что IE не поддерживает протоколы шифрования. Решение: установить другой браузер
+2. Подключить ISO-образ диска [virtio-win](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso)
 
-# Общие папки
-Использовать QEMU Samba. Отредактировать конфиг файл VM вручную через `virsh edit <vmname>`, дополнив блок `<domain type=kvm`>:
-```xml
-<domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
-    ...
-    <qemu:commandline>
-        <qemu:arg value='-net'/>
-        <qemu:arg value='user,smb=/path/to/shared/directory'/>
-    </qemu:commandline>
-</domain>
-```
+3. Установить все драйвера устройств с диска
 
-### Исправление ошибки `Could not create samba server dir`
+4. Установить [Cloudbase Init](https://cloudbase.it/cloudbase-init/)
 
-Отредактировать `/etc/apparmor.d/abstractions/libvirt-qemu`
+4. Скопировать sysprep из этого репозитория в `C:\sysprep`
 
-после
-```
-deny /tmp/{,**} r,
-```
-добавить
-```
-owner /tmp/qemu-smb.*/ rw,
-owner /tmp/qemu-smb.*/* rw,
-```
+5. Скопировать драйверы `netkvm` и `balloon` с диска virtio-win в `C:\Drivers`
+
+6. Запустить Sysprep, отметить галочку "Detect non-plug and play hardware", убедиться, что другие не отмечены,  нажать Factory.
+
+7. После перезагрузки системы и повторного запуска Sysprep снова установить драйвера устройств, которые были заново обнаружены. После чего снова отметить галочку "Detect non-plug and play hardware", убедиться, что другие не отмечены,  нажать Reseal.
+
+8. Перенести получившийся образ жесткого диска в облако. При установке в облаке, если установщик запрашивает путь к файлам драйверов "RedHat NetKVM" и "RedHat Balloon", указать соответствующие inf-файлы из папки C:\Drivers, см. шаг 5
